@@ -1,6 +1,6 @@
 interface StdoutTakeoverState {
 	rawStdoutWrite: (chunk: string, callback?: (error?: Error | null) => void) => boolean;
-	rawStderrWrite: (chunk: string, callback?: (error?: Error | null) => void) => boolean;
+	rawStderrWrite: typeof process.stderr.write;
 	originalStdoutWrite: typeof process.stdout.write;
 }
 
@@ -56,10 +56,13 @@ export function takeOverStdout(): void {
 		encodingOrCallback?: BufferEncoding | ((error?: Error | null) => void),
 		callback?: (error?: Error | null) => void,
 	): boolean => {
-		if (typeof encodingOrCallback === "function") {
-			return rawStderrWrite(String(chunk), encodingOrCallback);
+		if (typeof chunk !== "string") {
+			return rawStderrWrite(chunk, typeof encodingOrCallback === "function" ? encodingOrCallback : callback);
 		}
-		return rawStderrWrite(String(chunk), callback);
+		if (typeof encodingOrCallback === "function") {
+			return rawStderrWrite(chunk, encodingOrCallback);
+		}
+		return rawStderrWrite(chunk, encodingOrCallback, callback);
 	}) as typeof process.stdout.write;
 
 	stdoutTakeoverState = {
