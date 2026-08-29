@@ -29,7 +29,9 @@ export function parseCommandArgs(argsString: string): string[] {
 	for (let i = 0; i < argsString.length; i++) {
 		const char = argsString[i];
 
-		if (inQuote) {
+		if (!inQuote && char === "\\" && /\s/.test(argsString[i + 1] ?? "")) {
+			current += argsString[++i];
+		} else if (inQuote) {
 			if (char === inQuote) {
 				inQuote = null;
 			} else {

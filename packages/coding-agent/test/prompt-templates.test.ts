@@ -378,6 +378,10 @@ describe("parseCommandArgs", () => {
 		expect(parseCommandArgs("a  b   c")).toEqual(["a", "b", "c"]);
 	});
 
+	test("should handle unquoted backslash escapes", () => {
+		expect(parseCommandArgs("one\\ two")).toEqual(["one two"]);
+	});
+
 	test("should handle tabs as separators", () => {
 		expect(parseCommandArgs("a\tb\tc")).toEqual(["a", "b", "c"]);
 	});
