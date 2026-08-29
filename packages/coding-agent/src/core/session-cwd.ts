@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { statSync } from "node:fs";
 
 export interface SessionCwdIssue {
 	sessionFile?: string;
@@ -21,9 +21,12 @@ export function getMissingSessionCwdIssue(
 	}
 
 	const sessionCwd = sessionManager.getCwd();
-	if (!sessionCwd || existsSync(sessionCwd)) {
+	if (!sessionCwd) {
 		return undefined;
 	}
+	try {
+		if (statSync(sessionCwd).isDirectory()) return undefined;
+	} catch {}
 
 	return {
 		sessionFile,
