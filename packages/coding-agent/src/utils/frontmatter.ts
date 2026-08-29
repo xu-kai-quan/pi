@@ -11,18 +11,14 @@ const normalizeNewlines = (value: string): string => value.replace(/\r\n/g, "\n"
 const extractFrontmatter = (content: string): { yamlString: string | null; body: string } => {
 	const normalized = normalizeNewlines(stripBom(content));
 
-	if (!normalized.startsWith("---")) {
-		return { yamlString: null, body: normalized };
-	}
-
-	const endIndex = normalized.indexOf("\n---", 3);
-	if (endIndex === -1) {
+	const match = /^---\n([\s\S]*?)\n---(?:\n|$)([\s\S]*)$/.exec(normalized);
+	if (!match) {
 		return { yamlString: null, body: normalized };
 	}
 
 	return {
-		yamlString: normalized.slice(4, endIndex),
-		body: normalized.slice(endIndex + 4).trim(),
+		yamlString: match[1] ?? "",
+		body: (match[2] ?? "").trim(),
 	};
 };
 

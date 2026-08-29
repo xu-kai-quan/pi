@@ -40,6 +40,14 @@ describe("parseFrontmatter", () => {
 		);
 	});
 
+	it("requires exact opening and closing delimiter lines", () => {
+		const invalidOpening = "---oops\nkey: value\n---\nbody";
+		const invalidClosing = "---\nkey: value\n---oops\nbody";
+
+		expect(parseFrontmatter(invalidOpening).body).toBe(invalidOpening);
+		expect(parseFrontmatter(invalidClosing).body).toBe(invalidClosing);
+	});
+
 	it("returns empty object for empty or comment-only frontmatter", () => {
 		const input = "---\n# just a comment\n---\nBody";
 		const { frontmatter } = parseFrontmatter(input);
