@@ -4,7 +4,12 @@ export interface DecodedHtmlEntity {
 }
 
 function decodeCodePoint(codePoint: number): string | undefined {
-	if (!Number.isInteger(codePoint) || codePoint < 0 || codePoint > 0x10ffff) {
+	if (
+		!Number.isInteger(codePoint) ||
+		codePoint < 0 ||
+		codePoint > 0x10ffff ||
+		(codePoint >= 0xd800 && codePoint <= 0xdfff)
+	) {
 		return undefined;
 	}
 	return String.fromCodePoint(codePoint);
@@ -24,11 +29,11 @@ export function decodeHtmlEntity(entity: string): string | undefined {
 			return "'";
 	}
 
-	if (entity.startsWith("#x") || entity.startsWith("#X")) {
+	if (/^#x[0-9a-f]+$/i.test(entity)) {
 		return decodeCodePoint(Number.parseInt(entity.slice(2), 16));
 	}
 
-	if (entity.startsWith("#")) {
+	if (/^#[0-9]+$/.test(entity)) {
 		return decodeCodePoint(Number.parseInt(entity.slice(1), 10));
 	}
 
