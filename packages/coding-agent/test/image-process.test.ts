@@ -31,6 +31,12 @@ describe("image processing pipeline", () => {
 		expect(detectSupportedImageMimeType(createTinyBmp1x1Red24bpp())).toBe("image/bmp");
 	});
 
+	it("only detects valid GIF version signatures", () => {
+		expect(detectSupportedImageMimeType(Buffer.from("GIF87a"))).toBe("image/gif");
+		expect(detectSupportedImageMimeType(Buffer.from("GIF89a"))).toBe("image/gif");
+		expect(detectSupportedImageMimeType(Buffer.from("GIFoops"))).toBeNull();
+	});
+
 	it("converts BMP files to PNG attachments when auto-resize is disabled", async () => {
 		const result = await processImage(createTinyBmp1x1Red24bpp(), "image/bmp", { autoResizeImages: false });
 
