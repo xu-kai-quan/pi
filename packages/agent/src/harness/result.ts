@@ -32,7 +32,7 @@ export function TaggedError<Tag extends string>(tag: Tag): TaggedErrorFactory<Ta
 		constructor(props: { message: string } & Record<string, unknown>) {
 			super(props.message);
 			this.name = tag;
-			Object.assign(this, props);
+			Object.assign(this, props, { _tag: tag });
 		}
 
 		toJSON(): { _tag: Tag; message: string } & Record<string, unknown> {
