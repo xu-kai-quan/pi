@@ -37,7 +37,10 @@ export function buildInitialMessage({
 	}
 
 	return {
-		initialMessage: parts.length > 0 ? parts.join("") : undefined,
+		initialMessage:
+			parts.length > 0
+				? parts.reduce((result, part) => `${result}${result && !result.endsWith("\n") ? "\n" : ""}${part}`)
+				: undefined,
 		initialImages: fileImages && fileImages.length > 0 ? fileImages : undefined,
 	};
 }

@@ -23,6 +23,13 @@ describe("buildInitialMessage", () => {
 		expect(parsed.messages).toEqual([]);
 	});
 
+	test("separates unterminated stdin from the first CLI message", () => {
+		const parsed = createArgs(["question"]);
+		const result = buildInitialMessage({ parsed, stdinContent: "input" });
+
+		expect(result.initialMessage).toBe("input\nquestion");
+	});
+
 	test("uses stdin as the initial prompt when no CLI message is present", () => {
 		const parsed = createArgs();
 		const result = buildInitialMessage({
